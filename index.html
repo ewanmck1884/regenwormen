@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regenwormen Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soil-950:#161310;
+    --soil-900:#1d1913;
+    --soil-800:#28221a;
+    --tile:#efe7d6;
+    --tile-dim:#c9c0ab;
+    --ink:#241f16;
+    --ink-soft:#5a5140;
+    --worm:#e05a72;
+    --worm-deep:#b73e57;
+    --moss:#7f9c5e;
+    --moss-deep:#5e7a41;
+    --gold:#d3a23f;
+    --hairline:rgba(239,231,214,0.14);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, #241f17 0%, transparent 55%),
+      var(--soil-950);
+    color:var(--tile);
+    font-family:'Work Sans',sans-serif;
+    padding:0 0 64px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:28px 18px 0;}
+
+  header{padding:6px 4px 22px;position:relative;}
+  header .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--moss);margin-bottom:8px;display:flex;align-items:center;gap:8px;
+  }
+  header .eyebrow::before{content:"";width:16px;height:2px;background:var(--moss);display:inline-block;}
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;font-optical-sizing:auto;
+    font-size:34px;line-height:1.05;margin:0 0 8px;color:var(--tile);
+    letter-spacing:-0.01em;
+  }
+  h1 em{font-style:italic;color:var(--worm);font-weight:500;}
+  header p{margin:0;color:var(--tile-dim);font-size:14.5px;line-height:1.5;max-width:46ch;}
+
+  .trail{
+    height:14px;margin:22px 0;opacity:.8;
+    background-repeat:repeat-x;background-size:34px 14px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='14' viewBox='0 0 34 14'%3E%3Cpath d='M1 7 Q 9 1, 17 7 T 33 7' stroke='%23e05a72' stroke-width='1.6' fill='none' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .card{
+    background:var(--soil-900);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin:0 0 4px;color:var(--tile);
+  }
+  .card .sub{font-size:12.5px;color:var(--tile-dim);margin:0 0 16px;line-height:1.4;}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .field{flex:1;min-width:120px;}
+  label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+    font-family:'JetBrains Mono',monospace;margin-bottom:7px;}
+
+  .stepper{display:flex;align-items:center;border:1px solid var(--hairline);border-radius:9px;overflow:hidden;background:var(--soil-800);}
+  .stepper button{
+    background:none;border:none;color:var(--tile);width:34px;height:38px;font-size:17px;cursor:pointer;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .stepper button:active{background:rgba(239,231,214,0.08);}
+  .stepper .val{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;}
+
+  input[type=number]{
+    width:100%;background:var(--soil-800);border:1px solid var(--hairline);border-radius:9px;
+    color:var(--tile);font-family:'JetBrains Mono',monospace;font-size:15px;padding:9px 10px;
+  }
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--hairline);color:var(--tile-dim);background:var(--soil-800);
+  }
+  .chip.on{color:var(--soil-950);background:var(--gold);border-color:var(--gold);font-weight:700;}
+
+  .rec{
+    border-radius:11px;padding:16px;margin-top:6px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border:1px solid var(--hairline);
+  }
+  .rec.continue{background:rgba(127,156,94,0.14);border-color:rgba(127,156,94,0.4);}
+  .rec.stop{background:rgba(224,90,114,0.14);border-color:rgba(224,90,114,0.4);}
+  .rec .verb{font-family:'Fraunces',serif;font-size:22px;font-weight:600;}
+  .rec.continue .verb{color:var(--moss);}
+  .rec.stop .verb{color:var(--worm);}
+  .rec .metrics{text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--tile-dim);line-height:1.6;}
+  .rec .metrics b{color:var(--tile);}
+
+  .facegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+  .facebox{
+    background:var(--soil-800);border:1px solid var(--hairline);border-radius:10px;
+    padding:9px 4px 8px;text-align:center;
+  }
+  .facebox.used{opacity:.38;}
+  .facebox .lbl{font-size:16px;margin-bottom:6px;font-family:'Fraunces',serif;font-weight:600;}
+  .facebox.used .lbl{text-decoration:line-through;}
+  .facestep{display:flex;align-items:center;justify-content:center;gap:4px;}
+  .facestep button{
+    width:22px;height:22px;border-radius:6px;border:1px solid var(--hairline);background:transparent;
+    color:var(--tile);font-size:13px;line-height:1;cursor:pointer;font-family:'JetBrains Mono',monospace;
+  }
+  .facestep .n{font-family:'JetBrains Mono',monospace;font-size:13px;min-width:14px;}
+
+  .tallybar{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--tile-dim);}
+  .tallybar b{color:var(--tile);}
+  .tallybar b.bad{color:var(--worm);}
+
+  button.primary{
+    width:100%;background:var(--worm);color:var(--soil-950);border:none;border-radius:10px;
+    font-family:'Work Sans',sans-serif;font-weight:600;font-size:14.5px;padding:13px;cursor:pointer;
+    margin-top:8px;
+  }
+  button.primary:disabled{background:var(--soil-800);color:var(--ink-soft);cursor:not-allowed;}
+  button.ghost{
+    width:100%;background:none;color:var(--tile-dim);border:1px solid var(--hairline);border-radius:10px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;padding:10px;cursor:pointer;margin-top:8px;
+  }
+
+  .banklist{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .bankcard{
+    border:1px solid var(--hairline);border-radius:11px;padding:13px 14px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soil-800);
+  }
+  .bankcard.best{border-color:var(--gold);background:rgba(211,162,63,0.12);}
+  .bankcard .left{display:flex;align-items:center;gap:12px;}
+  .bankcard .facelbl{font-family:'Fraunces',serif;font-size:22px;font-weight:600;width:30px;text-align:center;}
+  .bankcard .info{font-size:12px;color:var(--tile-dim);line-height:1.5;font-family:'JetBrains Mono',monospace;}
+  .bankcard .info b{color:var(--tile);}
+  .bankcard .star{color:var(--gold);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
+  .bankbtn{
+    background:var(--tile);color:var(--soil-950);border:none;border-radius:8px;padding:9px 13px;
+    font-family:'Work Sans',sans-serif;font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap;
+  }
+  .bankcard.best .bankbtn{background:var(--gold);}
+
+  .bustbox{
+    text-align:center;padding:20px;border:1px dashed var(--worm-deep);border-radius:11px;margin-top:14px;
+  }
+  .bustbox .big{font-family:'Fraunces',serif;font-size:24px;color:var(--worm);font-weight:600;margin-bottom:6px;}
+  .bustbox p{color:var(--tile-dim);font-size:13px;margin:0 0 12px;}
+
+  .tilestrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;}
+  .tile{
+    flex:0 0 auto;width:46px;height:56px;border-radius:8px;background:var(--tile);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;opacity:.32;border:2px solid transparent;
+  }
+  .tile .worms{font-size:9px;letter-spacing:1px;margin-top:2px;opacity:.7;}
+  .tile.reach{opacity:1;}
+  .tile.current{border-color:var(--worm);box-shadow:0 0 0 3px rgba(224,90,114,0.18);}
+
+  footer{margin-top:8px;text-align:center;color:var(--ink-soft);font-size:11.5px;font-family:'JetBrains Mono',monospace;}
+  footer a{color:var(--moss);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Push-your-luck calculator</div>
+    <h1>Regen<em>wormen</em> solver</h1>
+    <p>Exact expected-value dynamic programming for the Dutch dice game — also sold as Pickomino / Worms. Enumerates every possible dice outcome, so the numbers are true optimal play, not a heuristic.</p>
+  </header>
+
+  <div class="trail"></div>
+
+  <!-- STATE -->
+  <div class="card">
+    <h2>Where you're at</h2>
+    <p class="sub">Set your turn state, then check the recommendation below.</p>
+
+    <div class="row">
+      <div class="field">
+        <label>Dice remaining</label>
+        <div class="stepper">
+          <button onclick="adjustR(-1)">−</button>
+          <div class="val" id="rVal">8</div>
+          <button onclick="adjustR(1)">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Current score</label>
+        <input type="number" id="sInput" value="0" min="0" max="40" onchange="onScoreChange()">
+      </div>
+    </div>
+
+    <label style="margin-top:16px;">Values already banked this turn</label>
+    <div class="chip-row" id="usedChips"></div>
+
+    <div class="rec" id="recBox"></div>
+  </div>
+
+  <!-- ROLL EVALUATOR -->
+  <div class="card">
+    <h2>What did you roll?</h2>
+    <p class="sub">Enter how many of each face came up (must total your dice remaining), or randomize a roll.</p>
+
+    <div class="facegrid" id="faceGrid"></div>
+
+    <div class="tallybar">
+      <span>Dice used: <b id="tallyN">0</b> / <span id="tallyR">8</span></span>
+      <button class="ghost" style="width:auto;margin:0;padding:6px 12px;" onclick="randomizeRoll()">🎲 Randomize roll</button>
+    </div>
+
+    <div id="rollOutcome"></div>
+  </div>
+
+  <!-- TILE REFERENCE -->
+  <div class="card">
+    <h2>Tile reference</h2>
+    <p class="sub">Highest tile your current score could claim (21–36, worm counts printed on each).</p>
+    <div class="tilestrip" id="tileStrip"></div>
+  </div>
+
+  <button class="ghost" onclick="resetTurn()">↺ Start a new turn</button>
+
+  <footer>All 6-face outcomes enumerated exactly per state · no Monte Carlo</footer>
+</div>
+
+<script>
+/* ---------------- DP ENGINE ---------------- */
+const VALUES = [1,2,3,4,5,5];       // 1,2,3,4,5,Worm(=5pts)
+const LABELS = ['1','2','3','4','5','🪱'];
+const FACT = [1,1,2,6,24,120,720,5040,40320];
+
+const compCache = {};
+function getCompositions(r){
+  if(compCache[r]) return compCache[r];
+  const results=[];
+  const counts=new Array(6).fill(0);
+  (function rec(pos, remaining){
+    if(pos===5){ counts[5]=remaining; results.push(counts.slice()); return; }
+    for(let v=0; v<=remaining; v++){ counts[pos]=v; rec(pos+1, remaining-v); }
+  })(0, r);
+  const denomBase = Math.pow(6, r);
+  const withProb = results.map(c=>{
+    let denom=1;
+    for(let i=0;i<6;i++) denom *= FACT[c[i]];
+    return { counts:c, prob: (FACT[r]/denom)/denomBase };
+  });
+  compCache[r] = withProb;
+  return withProb;
+}
+
+const vMemo = new Map();
+const bustMemo = new Map();
+
+function bustProb(r,U){
+  const key = r+'_'+U;
+  if(bustMemo.has(key)) return bustMemo.get(key);
+  if(r===0){ bustMemo.set(key,0); return 0; }
+  let p=0;
+  for(const {counts,prob} of getCompositions(r)){
+    let legal=false;
+    for(let i=0;i<6;i++){ if(counts[i]>0 && !(U&(1<<i))){ legal=true; break; } }
+    if(!legal) p+=prob;
+  }
+  bustMemo.set(key,p);
+  return p;
+}
+
+function V(r,U,S){
+  const key = r+'_'+U+'_'+S;
+  if(vMemo.has(key)) return vMemo.get(key);
+  let result;
+  if(r===0){ result = S; }
+  else { result = Math.max(S, continueEV(r,U,S)); }
+  vMemo.set(key,result);
+  return result;
+}
+
+function continueEV(r,U,S){
+  let total=0;
+  for(const {counts,prob} of getCompositions(r)){
+    let best=-Infinity;
+    for(let i=0;i<6;i++){
+      if(counts[i]>0 && !(U&(1<<i))){
+        const nU = U|(1<<i);
+        const nS = S + counts[i]*VALUES[i];
+        const nR = r - counts[i];
+        const v = V(nR,nU,nS);
+        if(v>best) best=v;
+      }
+    }
+    if(best===-Infinity) best=0; // bust this branch
+    total += prob*best;
+  }
+  return total;
+}
+
+/* ---------------- UI STATE ---------------- */
+let state = { r:8, U:0, S:0 };
+let rollCounts = new Array(6).fill(0);
+
+function bit(i){ return 1<<i; }
+function isUsed(i){ return !!(state.U & bit(i)); }
+
+function adjustR(d){
+  const nr = state.r + d;
+  if(nr<0 || nr>8) return;
+  state.r = nr;
+  rollCounts = new Array(6).fill(0);
+  render();
+}
+function onScoreChange(){
+  let v = parseInt(document.getElementById('sInput').value,10);
+  if(isNaN(v)||v<0) v=0;
+  if(v>40) v=40;
+  state.S = v;
+  render();
+}
+function toggleUsed(i){
+  state.U ^= bit(i);
+  render();
+}
+function resetTurn(){
+  state = { r:8, U:0, S:0 };
+  rollCounts = new Array(6).fill(0);
+  render();
+}
+
+function faceStep(i,d){
+  const totalOther = rollCounts.reduce((a,v,idx)=> idx===i?a:a+v, 0);
+  let nv = rollCounts[i] + d;
+  if(nv<0) nv=0;
+  if(totalOther + nv > state.r) nv = state.r - totalOther;
+  rollCounts[i] = nv;
+  renderRoll();
+}
+
+function randomizeRoll(){
+  const c = new Array(6).fill(0);
+  for(let d=0; d<state.r; d++){
+    c[Math.floor(Math.random()*6)]++;
+  }
+  rollCounts = c;
+  renderRoll();
+}
+
+/* ---------------- RENDER ---------------- */
+function render(){
+  document.getElementById('rVal').textContent = state.r;
+  document.getElementById('sInput').value = state.S;
+
+  // used chips
+  const chipRow = document.getElementById('usedChips');
+  chipRow.innerHTML = '';
+  LABELS.forEach((lab,i)=>{
+    const el = document.createElement('div');
+    el.className = 'chip' + (isUsed(i) ? ' on':'');
+    el.textContent = lab;
+    el.style.cursor='pointer';
+    el.onclick = ()=>toggleUsed(i);
+    chipRow.appendChild(el);
+  });
+
+  // recommendation
+  const recBox = document.getElementById('recBox');
+  if(state.r===0){
+    recBox.className = 'rec stop';
+    recBox.innerHTML = `<div class="verb">Must stop</div>
+      <div class="metrics">No dice left to roll<br>Bank score: <b>${state.S}</b></div>`;
+  } else {
+    const cont = continueEV(state.r, state.U, state.S);
+    const bp = bustProb(state.r, state.U);
+    const shouldContinue = cont > state.S;
+    recBox.className = 'rec ' + (shouldContinue ? 'continue':'stop');
+    recBox.innerHTML = `<div class="verb">${shouldContinue ? 'Keep rolling':'Bank now'}</div>
+      <div class="metrics">
+        Stop value: <b>${state.S}</b><br>
+        Continue EV: <b>${cont.toFixed(2)}</b><br>
+        Bust chance: <b class="${bp>0.4?'bad':''}">${(bp*100).toFixed(1)}%</b>
+      </div>`;
+  }
+
+  document.getElementById('tallyR').textContent = state.r;
+  renderRoll();
+  renderTiles();
+}
+
+function renderRoll(){
+  const grid = document.getElementById('faceGrid');
+  grid.innerHTML = '';
+  LABELS.forEach((lab,i)=>{
+    const used = isUsed(i);
+    const box = document.createElement('div');
+    box.className = 'facebox' + (used?' used':'');
+    box.innerHTML = `
+      <div class="lbl">${lab}</div>
+      <div class="facestep">
+        <button ${used?'disabled':''} onclick="faceStep(${i},-1)">−</button>
+        <div class="n">${rollCounts[i]}</div>
+        <button ${used?'disabled':''} onclick="faceStep(${i},1)">+</button>
+      </div>`;
+    grid.appendChild(box);
+  });
+
+  const totalCounted = rollCounts.reduce((a,b)=>a+b,0);
+  document.getElementById('tallyN').textContent = totalCounted;
+  const tallyN = document.getElementById('tallyN');
+  tallyN.className = totalCounted===state.r ? '' : 'bad';
+
+  const out = document.getElementById('rollOutcome');
+  out.innerHTML = '';
+  if(state.r===0){
+    out.innerHTML = `<p class="sub" style="margin-top:14px;">No dice left this turn — bank your score above.</p>`;
+    return;
+  }
+  if(totalCounted !== state.r){
+    out.innerHTML = `<p class="sub" style="margin-top:14px;">Enter all ${state.r} dice to see your options.</p>`;
+    return;
+  }
+
+  // legal faces
+  const legal = [];
+  for(let i=0;i<6;i++){
+    if(rollCounts[i]>0 && !isUsed(i)) legal.push(i);
+  }
+
+  if(legal.length===0){
+    out.innerHTML = `<div class="bustbox">
+      <div class="big">Bust</div>
+      <p>Every face you rolled has already been banked this turn. The turn is forfeit — flip your top tile if you have one.</p>
+      <button class="primary" onclick="resetTurn()">Confirm bust · new turn</button>
+    </div>`;
+    return;
+  }
+
+  const options = legal.map(i=>{
+    const nS = state.S + rollCounts[i]*VALUES[i];
+    const nR = state.r - rollCounts[i];
+    const nU = state.U | bit(i);
+    const value = V(nR,nU,nS);
+    const cont = nR>0 ? continueEV(nR,nU,nS) : -Infinity;
+    const nextMove = nR===0 ? 'turn ends' : (cont>nS ? 'then keep rolling' : 'then stop');
+    return {i, count:rollCounts[i], nS, nR, nU, value, nextMove};
+  }).sort((a,b)=> b.value - a.value);
+
+  const bestVal = options[0].value;
+
+  let html = '<div class="banklist">';
+  options.forEach(o=>{
+    const isBest = o.value === bestVal;
+    html += `<div class="bankcard ${isBest?'best':''}">
+      <div class="left">
+        <div class="facelbl">${LABELS[o.i]}</div>
+        <div class="info">
+          ${isBest?'<div class="star">★ Recommended</div>':''}
+          Bank ${o.count} × ${LABELS[o.i]} → <b>+${o.count*VALUES[o.i]}pts</b><br>
+          New score <b>${o.nS}</b> · ${o.nR} dice left · ${o.nextMove}
+        </div>
+      </div>
+      <button class="bankbtn" onclick="bankFace(${o.i})">Bank</button>
+    </div>`;
+  });
+  html += '</div>';
+  out.innerHTML = html;
+}
+
+function bankFace(i){
+  const count = rollCounts[i];
+  state.S = state.S + count*VALUES[i];
+  state.U = state.U | bit(i);
+  state.r = state.r - count;
+  rollCounts = new Array(6).fill(0);
+  render();
+}
+
+function renderTiles(){
+  const strip = document.getElementById('tileStrip');
+  strip.innerHTML = '';
+  let bestTile = null;
+  for(let t=21; t<=36; t++){
+    if(state.S >= t) bestTile = t;
+  }
+  for(let t=21; t<=36; t++){
+    const worms = t<=24?1 : t<=28?2 : t<=32?3 : 4;
+    const el = document.createElement('div');
+    el.className = 'tile' + (t<=state.S ? ' reach':'') + (t===bestTile?' current':'');
+    el.innerHTML = `${t}<div class="worms">${'🪱'.repeat(worms)}</div>`;
+    strip.appendChild(el);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

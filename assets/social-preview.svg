@@ -1,0 +1,58 @@
+<svg viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow" cx="15%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#241f17"/>
+      <stop offset="100%" stop-color="#161310"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- worm trail divider -->
+  <g opacity="0.55">
+    <path d="M80 300 Q 100 280 120 300 T 160 300 T 200 300 T 240 300 T 280 300 T 320 300 T 360 300 T 400 300"
+      stroke="#e05a72" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- mark -->
+  <g transform="translate(90,150) scale(1.15)">
+    <rect x="4" y="4" width="192" height="192" rx="40" fill="#28221a" stroke="#3a3226" stroke-width="2"/>
+    <circle cx="42" cy="42" r="7" fill="#d3a23f"/>
+    <circle cx="163" cy="158" r="5.5" fill="#5a5140" opacity="0.6"/>
+    <circle cx="35" cy="160" r="5" fill="#5a5140" opacity="0.5"/>
+    <path d="M48 145 C48 95 152 125 152 75" stroke="#e05a72" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <circle cx="152" cy="75" r="11" fill="#f0899c"/>
+    <circle cx="147.5" cy="70.5" r="2.4" fill="#28221a"/>
+  </g>
+
+  <text x="380" y="260" font-family="Georgia, 'Times New Roman', serif" font-size="72" font-weight="700" fill="#efe7d6">Regen<tspan fill="#e05a72" font-style="italic" font-weight="500">wormen</tspan></text>
+  <text x="383" y="305" font-family="'Courier New', Menlo, Consolas, monospace" font-size="20" letter-spacing="3" fill="#c9c0ab">EXACT-EV SOLVER FOR THE PUSH-YOUR-LUCK DICE GAME</text>
+
+  <!-- tile strip signature -->
+  <g font-family="'Courier New', Menlo, Consolas, monospace" font-weight="700" font-size="26">
+    <g transform="translate(383,360)">
+      <rect x="0" y="0" width="66" height="82" rx="10" fill="#efe7d6"/>
+      <text x="33" y="42" text-anchor="middle" fill="#241f16">21</text>
+      <circle cx="26" cy="64" r="3.4" fill="#5a5140"/>
+
+      <rect x="76" y="0" width="66" height="82" rx="10" fill="#efe7d6" opacity="0.9"/>
+      <text x="109" y="42" text-anchor="middle" fill="#241f16">25</text>
+      <circle cx="98" cy="64" r="3.4" fill="#5a5140"/>
+      <circle cx="108" cy="64" r="3.4" fill="#5a5140"/>
+
+      <rect x="152" y="0" width="66" height="82" rx="10" fill="#d3a23f"/>
+      <text x="185" y="42" text-anchor="middle" fill="#161310">29</text>
+      <circle cx="171" cy="64" r="3.4" fill="#161310"/>
+      <circle cx="181" cy="64" r="3.4" fill="#161310"/>
+      <circle cx="191" cy="64" r="3.4" fill="#161310"/>
+
+      <rect x="228" y="0" width="66" height="82" rx="10" fill="#efe7d6" opacity="0.55"/>
+      <text x="261" y="42" text-anchor="middle" fill="#241f16">33</text>
+      <circle cx="244" cy="64" r="3.4" fill="#5a5140"/>
+      <circle cx="254" cy="64" r="3.4" fill="#5a5140"/>
+      <circle cx="264" cy="64" r="3.4" fill="#5a5140"/>
+      <circle cx="274" cy="64" r="3.4" fill="#5a5140"/>
+    </g>
+  </g>
+
+  <text x="383" y="490" font-family="'Courier New', Menlo, Consolas, monospace" font-size="16" fill="#7f9c5e">optimal play · every dice outcome enumerated exactly</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 640 168" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="168" rx="20" fill="#161310"/>
+
+  <!-- mark -->
+  <g transform="translate(16,16) scale(0.68)">
+    <rect x="4" y="4" width="192" height="192" rx="40" fill="#28221a" stroke="#3a3226" stroke-width="2"/>
+    <circle cx="42" cy="42" r="7" fill="#d3a23f"/>
+    <circle cx="163" cy="158" r="5.5" fill="#5a5140" opacity="0.6"/>
+    <circle cx="35" cy="160" r="5" fill="#5a5140" opacity="0.5"/>
+    <path d="M48 145 C48 95 152 125 152 75" stroke="#e05a72" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <circle cx="152" cy="75" r="11" fill="#f0899c"/>
+    <circle cx="147.5" cy="70.5" r="2.4" fill="#28221a"/>
+  </g>
+
+  <text x="190" y="88" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700" fill="#efe7d6">Regen<tspan fill="#e05a72" font-style="italic" font-weight="500">wormen</tspan></text>
+  <text x="192" y="118" font-family="'Courier New', Menlo, Consolas, monospace" font-size="14" letter-spacing="2.5" fill="#c9c0ab">SOLVER · PUSH-YOUR-LUCK CALCULATOR</text>
+</svg>

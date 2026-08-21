@@ -61,7 +61,35 @@ The `assets/` folder has the logo in a few formats:
 | `logo-mark.svg` / `logo-mark.png` | Icon only, larger sizes |
 | `favicon.svg` / `favicon.ico` / `favicon-16.png` / `favicon-32.png` | Browser tab icon |
 | `apple-touch-icon.png` | iOS home screen icon |
+| `icon-192.png` / `icon-512.png` | Android / PWA home screen icon (referenced by `manifest.json`) |
 | `social-preview.png` | 1200×630 — upload under *Settings → General → Social preview* for link unfurls |
+
+## Installing on your phone
+
+The site includes a web app manifest and a service worker, so Chrome can offer a real
+**Install** prompt — not just a home-screen shortcut of a screenshot. There's an
+**📲 Install app** button in the top-right of the page that appears once Chrome
+decides the site is installable (this can take a moment on first visit).
+
+**Android (Chrome):** tap the **Install app** button, or use the menu (⋮) → **Add to
+Home screen** / **Install app**.
+
+**iPhone (Safari):** Safari doesn't support the install prompt — use Share icon →
+**Add to Home Screen** instead; it'll still use the app icon and open without the
+browser bar.
+
+Installed this way, it opens full-screen with no address bar, like a native app.
+
+If you'd already added it before the manifest/service worker existed, remove that old
+shortcut first and reinstall — Android caches the icon from the first time you added it.
+
+### Updating the site later
+
+The service worker caches the app for offline use, so returning visitors may keep
+seeing an old cached version for a bit after you push changes. If you make an update
+and want it to show up immediately, bump the cache name in `sw.js`
+(`regenwormen-v1` → `regenwormen-v2`, etc.) — that forces the service worker to drop
+the old cache and fetch fresh files.
 
 ## Disclaimer
 

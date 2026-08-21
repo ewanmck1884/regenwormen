@@ -8,6 +8,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="alternate icon" href="assets/favicon.ico">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#161310">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Regenwormen">
 <meta property="og:title" content="Regenwormen Solver">
 <meta property="og:description" content="Exact expected-value solver and practice trainer for the push-your-luck dice game.">
 <meta property="og:image" content="assets/social-preview.png">
@@ -39,6 +45,12 @@
   }
   .wrap{max-width:640px;margin:0 auto;padding:28px 18px 0;}
   header{padding:6px 4px 22px;position:relative;}
+  #installBtn{
+    position:absolute;top:2px;right:0;display:none;align-items:center;gap:6px;
+    background:var(--gold);color:var(--soil-950);border:none;border-radius:999px;
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;
+    padding:8px 14px;cursor:pointer;
+  }
   header .eyebrow{
     font-family:'JetBrains Mono',monospace; font-size:11px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--moss);margin-bottom:8px;display:flex;align-items:center;gap:8px;
@@ -189,6 +201,7 @@
 <div class="wrap">
 
   <header>
+    <button id="installBtn">📲 Install app</button>
     <div class="eyebrow">Push-your-luck calculator</div>
     <h1>Regen<em>wormen</em> solver</h1>
     <p>Exact expected-value dynamic programming for the Dutch dice game — also sold as Pickomino / Worms. <b style="color:var(--tile)">Turn Assistant</b> gives live recommendations for your actual game. <b style="color:var(--tile)">Practice Hands</b> quizzes you on random situations and grades your instincts against the math.</p>
@@ -732,6 +745,35 @@ function answerC(choice){
 }
 
 render();
+
+/* ---------------- INSTALL PROMPT ---------------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  installBtn.style.display = 'flex';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  installBtn.style.display = 'none';
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+  deferredInstallPrompt = null;
+});
 </script>
 </body>
 </html>
